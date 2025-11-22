@@ -1,0 +1,105 @@
+@startuml
+title UML - Sistema Gestor de Documentos y Reportes
+
+' ====== ABSTRACT FACTORY: Reportes ======
+abstract class Reporte {
+    +generar(data: dict) : str
+}
+
+class ReporteVentas {
+    +generar(data) : str
+}
+
+class ReporteInventario {
+    +generar(data) : str
+}
+
+class ReporteFinanciero {
+    +generar(data) : str
+}
+
+Reporte <|-- ReporteVentas
+Reporte <|-- ReporteInventario
+Reporte <|-- ReporteFinanciero
+
+class ReportFactory {
+    +crear(tipo: str) : Reporte
+}
+
+ReportFactory --> Reporte
+
+
+' ====== TEMPLATE METHOD: Formateadores ======
+abstract class Formateador {
+    +formatear(contenido: str) : str
+    _mensaje()
+    _generar(contenido: str) : str
+}
+
+class PDFFormatter {
+    _mensaje()
+    _generar(contenido: str) : str
+}
+
+class ExcelFormatter {
+    _mensaje()
+    _generar(contenido: str) : str
+}
+
+class HTMLFormatter {
+    _mensaje()
+    _generar(contenido: str) : str
+}
+
+Formateador <|-- PDFFormatter
+Formateador <|-- ExcelFormatter
+Formateador <|-- HTMLFormatter
+
+
+' ====== DECORATOR: Delivery ======
+abstract class Delivery {
+    +enviar(contenido: str, tipo: str, formato: str)
+}
+
+class EmailDelivery {
+    +enviar(contenido, tipo, formato)
+}
+
+class DownloadDelivery {
+    +enviar(contenido, tipo, formato)
+}
+
+class CloudDelivery {
+    +enviar(contenido, tipo, formato)
+}
+
+Delivery <|-- EmailDelivery
+Delivery <|-- DownloadDelivery
+Delivery <|-- CloudDelivery
+
+class DeliveryDecorator {
+    -wrapper: Delivery
+    +enviar(contenido, tipo, formato)
+}
+
+Delivery <|-- DeliveryDecorator
+
+class LoggingDelivery {
+    +enviar(contenido, tipo, formato)
+}
+
+DeliveryDecorator <|-- LoggingDelivery
+
+
+' ====== SISTEMA PRINCIPAL ======
+class ReportSystem {
+    -historial: list
+    +generate_report(tipo, data, formato, delivery)
+    +get_report_history()
+}
+
+ReportSystem --> ReportFactory
+ReportSystem --> Formateador
+ReportSystem --> Delivery
+
+@enduml

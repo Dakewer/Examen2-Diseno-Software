@@ -1,0 +1,64 @@
+@startuml
+
+title UML - Sistema de Notificaciones y Pedidos
+
+' ===== CLASES DE NOTIFICACIÓN =====
+abstract class Notification {
+    +send(customer, order_data)
+}
+
+class EmailNotification {
+    +send(customer, order_data)
+}
+
+class SMSNotification {
+    +send(customer, order_data)
+}
+
+class DeviceNotification {
+    +send(customer, order_data)
+}
+
+Notification <|-- EmailNotification
+Notification <|-- SMSNotification
+Notification <|-- DeviceNotification
+
+
+' ===== CLIENTES =====
+class Cliente {
+    -name
+    -email
+    -phone
+    -device_id
+    +getNotification()
+}
+
+class ClientePremium {
+    +getNotification()
+}
+
+Cliente <|-- ClientePremium
+
+
+' ===== SERVICIO DE NOTIFICACIONES =====
+class NotificationService {
+    -history : list
+    +notifyCustomer(customer, order_data)
+    +printNotification(data)
+    +get_history()
+}
+
+' ===== PROCESADOR DE PEDIDOS =====
+class OrderProcessor {
+    -notification_service : NotificationService
+    +process_order(order_data, customer)
+}
+
+' ===== RELACIONES =====
+Cliente "1" --> "*" Notification
+ClientePremium "1" --> "*" Notification
+
+NotificationService --> Notification
+OrderProcessor --> NotificationService
+
+@enduml
